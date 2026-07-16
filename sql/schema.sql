@@ -27,11 +27,13 @@ CREATE TABLE vehicles (
     plate VARCHAR(15) NOT NULL UNIQUE,
     plate_normalized VARCHAR(15) NOT NULL UNIQUE,
     model_id INT NOT NULL,
+    department_id INT NULL,
     type_vehicule ENUM('voiture', 'pickup', 'camion', 'bus', 'minibus', 'utility', 'other') DEFAULT 'voiture',
     current_mileage INT NOT NULL DEFAULT 0,
     last_reading_date DATETIME NULL,
     status ENUM('active', 'maintenance', 'inactive') DEFAULT 'active',
-    FOREIGN KEY (model_id) REFERENCES vehicle_models(id)
+    FOREIGN KEY (model_id) REFERENCES vehicle_models(id),
+    FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE SET NULL
 );
 
 CREATE TABLE reading_lists (
