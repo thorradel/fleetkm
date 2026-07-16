@@ -10,8 +10,10 @@ CREATE TABLE users (
     role ENUM('admin', 'manager', 'agent') NOT NULL DEFAULT 'agent',
     department_id INT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    remember_token VARCHAR(255) NULL,
     FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE SET NULL
 );
+
 
 CREATE TABLE vehicle_models (
     id INT AUTO_INCREMENT PRIMARY KEY,

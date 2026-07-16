@@ -1,6 +1,6 @@
 # Ignorer le fichier de configuration réel de la base de données
 config/database.php
-
+passwords.txt
 # Ignorer les dossiers système ou de configuration d'éditeur
 .vscode/
 .DS_Store
