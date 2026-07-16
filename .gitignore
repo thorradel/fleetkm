@@ -1,0 +1,7 @@
+# Ignorer le fichier de configuration réel de la base de données
+config/database.php
+
+# Ignorer les dossiers système ou de configuration d'éditeur
+.vscode/
+.DS_Store
+Thumbs.db
