@@ -7,20 +7,48 @@ require_once __DIR__ . '/config/database.php';
 // ----------------------------------------------------
 // 1. GLOBAL STATISTICS (Widgets accessible to all)
 // ----------------------------------------------------
-// Number of active vehicles
-$stmt = $pdo->prepare("SELECT COUNT(*) as active_vehicles FROM vehicles WHERE status = 'active'");
-$stmt->execute();
-$active_vehicles = $stmt->fetchColumn();
+if (is_admin() || is_manager()) {
+    $stmt = $pdo->prepare("SELECT COUNT(*) as active_vehicles FROM vehicles WHERE status = 'active'");
+    $stmt->execute();
+    $active_vehicles = $stmt->fetchColumn();
 
-// Number of reading lists in pending status
-$stmt = $pdo->prepare("SELECT COUNT(*) as pending_lists FROM reading_lists WHERE status = 'pending'");
-$stmt->execute();
-$pending_lists = $stmt->fetchColumn();
+    $stmt = $pdo->prepare("SELECT COUNT(*) as pending_lists FROM reading_lists WHERE status = 'pending'");
+    $stmt->execute();
+    $pending_lists = $stmt->fetchColumn();
 
-// Number of active alerts (unresolved)
-$stmt = $pdo->prepare("SELECT COUNT(*) as alerts FROM alerts WHERE resolved = 0");
-$stmt->execute();
-$alerts = $stmt->fetchColumn();
+    $stmt = $pdo->prepare("SELECT COUNT(*) as alerts FROM alerts WHERE resolved = 0");
+    $stmt->execute();
+    $alerts = $stmt->fetchColumn();
+} else {
+    // Agent: Scope statistics to their assigned tasks
+    $stmt = $pdo->prepare("
+        SELECT COUNT(DISTINCT v.id) 
+        FROM vehicles v
+        JOIN reading_list_vehicles rlv ON v.id = rlv.vehicle_id
+        JOIN reading_lists rl ON rlv.reading_list_id = rl.id
+        WHERE rl.assigned_to_agent_id = :agent_id AND v.status = 'active'
+    ");
+    $stmt->execute([':agent_id' => $_SESSION['user_id']]);
+    $active_vehicles = $stmt->fetchColumn();
+
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*) 
+        FROM reading_lists 
+        WHERE assigned_to_agent_id = :agent_id AND status = 'pending'
+    ");
+    $stmt->execute([':agent_id' => $_SESSION['user_id']]);
+    $pending_lists = $stmt->fetchColumn();
+
+    $stmt = $pdo->prepare("
+        SELECT COUNT(DISTINCT a.id) 
+        FROM alerts a
+        JOIN reading_list_vehicles rlv ON a.vehicle_id = rlv.vehicle_id
+        JOIN reading_lists rl ON rlv.reading_list_id = rl.id
+        WHERE rl.assigned_to_agent_id = :agent_id AND a.resolved = 0
+    ");
+    $stmt->execute([':agent_id' => $_SESSION['user_id']]);
+    $alerts = $stmt->fetchColumn();
+}
 
 
 // ----------------------------------------------------
@@ -171,7 +199,7 @@ if (is_agent()) {
                 <div class="card p-3 border-0 bg-primary text-white">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h6 class="card-subtitle mb-1 text-white-50">Active Vehicles</h6>
+                            <h6 class="card-subtitle mb-1 text-white-50"><?= is_agent() ? 'My Active Vehicles' : 'Active Vehicles' ?></h6>
                             <h2 class="card-title mb-0"><?= $active_vehicles ?></h2>
                         </div>
                     </div>
@@ -181,7 +209,7 @@ if (is_agent()) {
                 <div class="card p-3 border-0 bg-warning text-dark">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h6 class="card-subtitle mb-1 text-dark-50">Pending Lists</h6>
+                            <h6 class="card-subtitle mb-1 text-dark-50"><?= is_agent() ? 'My Pending Lists' : 'Pending Lists' ?></h6>
                             <h2 class="card-title mb-0"><?= $pending_lists ?></h2>
                         </div>
                     </div>
@@ -191,7 +219,7 @@ if (is_agent()) {
                 <div class="card p-3 border-0 bg-danger text-white">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h6 class="card-subtitle mb-1 text-white-50">Active Alerts</h6>
+                            <h6 class="card-subtitle mb-1 text-white-50"><?= is_agent() ? 'My Alerts' : 'Active Alerts' ?></h6>
                             <h2 class="card-title mb-0"><?= $alerts ?></h2>
                         </div>
                     </div>
@@ -226,12 +254,12 @@ if (is_agent()) {
                             <table class="table table-hover table-striped align-middle" id="vehicleTable">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Plate</th>
-                                        <th>Model</th>
-                                        <th>Department</th>
-                                        <th>Current Mileage</th>
-                                        <th>Last Reading</th>
-                                        <th>Status</th>
+                                        <th style="cursor: pointer; user-select: none;" class="sortable" data-column="0">Plate <span class="sort-arrow"></span></th>
+                                        <th style="cursor: pointer; user-select: none;" class="sortable" data-column="1">Model <span class="sort-arrow"></span></th>
+                                        <th style="cursor: pointer; user-select: none;" class="sortable" data-column="2">Department <span class="sort-arrow"></span></th>
+                                        <th style="cursor: pointer; user-select: none;" class="sortable" data-column="3">Current Mileage <span class="sort-arrow"></span></th>
+                                        <th style="cursor: pointer; user-select: none;" class="sortable" data-column="4">Last Reading <span class="sort-arrow"></span></th>
+                                        <th style="cursor: pointer; user-select: none;" class="sortable" data-column="5">Status <span class="sort-arrow"></span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -252,7 +280,7 @@ if (is_agent()) {
                                                 $freshness_status = 'none';
                                             }
                                         ?>
-                                        <tr>
+                                        <tr class="vehicle-row">
                                             <td class="font-monospace fw-bold text-primary"><?= htmlspecialchars($vehicle['plate']) ?></td>
                                             <td><?= htmlspecialchars($vehicle['brand'] . ' ' . $vehicle['model_name']) ?></td>
                                             <td><?= htmlspecialchars(isset($vehicle['department_name']) ? $vehicle['department_name'] : 'Unassigned') ?></td>
@@ -283,6 +311,25 @@ if (is_agent()) {
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
+                        </div>
+                        <!-- Pagination Footer -->
+                        <div class="d-flex justify-content-between align-items-center flex-wrap mt-3 pt-3 border-top gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="small text-muted">Show</span>
+                                <select class="form-select form-select-sm" id="pageSizeSelect" style="width: auto;">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="all">All</option>
+                                </select>
+                                <span class="small text-muted">entries</span>
+                            </div>
+                            <nav aria-label="Table navigation">
+                                <ul class="pagination pagination-sm mb-0" id="tablePagination">
+                                    <!-- Dynamic pages -->
+                                </ul>
+                            </nav>
                         </div>
                     </div>
                 </div>
@@ -368,27 +415,166 @@ if (is_agent()) {
     <!-- Local Bootstrap JS -->
     <script src="assets/js/bootstrap.min.js"></script>
 
-    <!-- Instant Client-Side Search Script -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            const table = document.getElementById('vehicleTable');
+            const pageSizeSelect = document.getElementById('pageSizeSelect');
+            const paginationContainer = document.getElementById('tablePagination');
             const searchInput = document.getElementById('vehicleSearch');
-            if (searchInput) {
-                searchInput.addEventListener('input', function () {
-                    const query = this.value.toLowerCase().trim();
-                    const tableRows = document.querySelectorAll('#vehicleTable tbody tr');
+            
+            if (table && pageSizeSelect && paginationContainer) {
+                const tbody = table.querySelector('tbody');
+                const headers = table.querySelectorAll('thead th.sortable');
+                let currentPage = 1;
+                let currentSortColumn = -1;
+                let currentSortAsc = true;
+                
+                function getVisibleRows() {
+                    return Array.from(tbody.querySelectorAll('tr.vehicle-row')).filter(row => {
+                        return row.getAttribute('data-filtered-out') !== 'true';
+                    });
+                }
+                
+                function render() {
+                    const rows = getVisibleRows();
+                    const totalRows = rows.length;
+                    let limit = pageSizeSelect.value === 'all' ? totalRows : parseInt(pageSizeSelect.value, 10);
+                    if (isNaN(limit) || limit <= 0) limit = 10;
                     
-                    tableRows.forEach(row => {
-                        const plate = row.cells[0].textContent.toLowerCase();
-                        const model = row.cells[1].textContent.toLowerCase();
-                        const department = row.cells[2].textContent.toLowerCase();
+                    const totalPages = Math.ceil(totalRows / limit) || 1;
+                    
+                    if (currentPage > totalPages) currentPage = totalPages;
+                    if (currentPage < 1) currentPage = 1;
+                    
+                    tbody.querySelectorAll('tr.vehicle-row').forEach(row => {
+                        row.style.display = 'none';
+                    });
+                    
+                    const start = (currentPage - 1) * limit;
+                    const end = start + limit;
+                    const pageRows = rows.slice(start, end);
+                    pageRows.forEach(row => {
+                        row.style.display = '';
+                    });
+                    
+                    paginationContainer.innerHTML = '';
+                    
+                    const prevLi = document.createElement('li');
+                    prevLi.className = 'page-item' + (currentPage === 1 ? ' disabled' : '');
+                    prevLi.innerHTML = `<a class="page-link" href="#" data-page="${currentPage - 1}">&laquo;</a>`;
+                    paginationContainer.appendChild(prevLi);
+                    
+                    for (let i = 1; i <= totalPages; i++) {
+                        const li = document.createElement('li');
+                        li.className = 'page-item' + (currentPage === i ? ' active' : '');
+                        li.innerHTML = `<a class="page-link" href="#" data-page="${i}">${i}</a>`;
+                        paginationContainer.appendChild(li);
+                    }
+                    
+                    const nextLi = document.createElement('li');
+                    nextLi.className = 'page-item' + (currentPage === totalPages ? ' disabled' : '');
+                    nextLi.innerHTML = `<a class="page-link" href="#" data-page="${currentPage + 1}">&raquo;</a>`;
+                    paginationContainer.appendChild(nextLi);
+                }
+                
+                pageSizeSelect.addEventListener('change', function() {
+                    currentPage = 1;
+                    render();
+                });
+                
+                paginationContainer.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = e.target.closest('a');
+                    if (!target) return;
+                    const page = parseInt(target.getAttribute('data-page'), 10);
+                    if (isNaN(page)) return;
+                    currentPage = page;
+                    render();
+                });
+                
+                headers.forEach(th => {
+                    th.addEventListener('click', function() {
+                        const colIndex = parseInt(this.getAttribute('data-column'), 10);
+                        if (isNaN(colIndex)) return;
                         
-                        if (plate.includes(query) || model.includes(query) || department.includes(query)) {
-                            row.style.display = '';
+                        if (currentSortColumn === colIndex) {
+                            currentSortAsc = !currentSortAsc;
                         } else {
-                            row.style.display = 'none';
+                            currentSortColumn = colIndex;
+                            currentSortAsc = true;
                         }
+                        
+                        headers.forEach(h => {
+                            const arrow = h.querySelector('.sort-arrow');
+                            if (arrow) arrow.textContent = '';
+                        });
+                        
+                        const arrow = this.querySelector('.sort-arrow');
+                        if (arrow) {
+                            arrow.textContent = currentSortAsc ? ' ▲' : ' ▼';
+                        }
+                        
+                        const allRows = Array.from(tbody.querySelectorAll('tr.vehicle-row'));
+                        allRows.sort((a, b) => {
+                            const cellA = a.cells[colIndex].textContent.trim();
+                            const cellB = b.cells[colIndex].textContent.trim();
+                            
+                            const isSpecialA = cellA === 'Never' || cellA === 'None' || cellA === '';
+                            const isSpecialB = cellB === 'Never' || cellB === 'None' || cellB === '';
+                            
+                            if (isSpecialA && !isSpecialB) return currentSortAsc ? 1 : -1;
+                            if (!isSpecialA && isSpecialB) return currentSortAsc ? -1 : 1;
+                            if (isSpecialA && isSpecialB) return 0;
+                            
+                            const dateA = Date.parse(cellA);
+                            const dateB = Date.parse(cellB);
+                            const isDate = !isNaN(dateA) && !isNaN(dateB) && isNaN(cellA) && isNaN(cellB) && cellA.includes('-');
+                            
+                            if (isDate) {
+                                return currentSortAsc ? dateA - dateB : dateB - dateA;
+                            }
+                            
+                            const numA = parseFloat(cellA.replace(/[^\d.-]/g, ''));
+                            const numB = parseFloat(cellB.replace(/[^\d.-]/g, ''));
+                            
+                            const isNum = /^[+-]?[\d\s,.]+(km|%)?$/i.test(cellA) && /^[+-]?[\d\s,.]+(km|%)?$/i.test(cellB);
+                            if (isNum && !isNaN(numA) && !isNaN(numB)) {
+                                return currentSortAsc ? numA - numB : numB - numA;
+                            }
+                            
+                            return currentSortAsc ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+                        });
+                        
+                        allRows.forEach(row => tbody.appendChild(row));
+                        currentPage = 1;
+                        render();
                     });
                 });
+                
+                // Search Integration
+                if (searchInput) {
+                    searchInput.addEventListener('input', function () {
+                        const query = this.value.toLowerCase().trim();
+                        const rows = tbody.querySelectorAll('tr.vehicle-row');
+                        
+                        rows.forEach(row => {
+                            const plate = row.cells[0].textContent.toLowerCase();
+                            const model = row.cells[1].textContent.toLowerCase();
+                            const department = row.cells[2].textContent.toLowerCase();
+                            
+                            if (plate.includes(query) || model.includes(query) || department.includes(query)) {
+                                row.removeAttribute('data-filtered-out');
+                            } else {
+                                row.setAttribute('data-filtered-out', 'true');
+                            }
+                        });
+                        
+                        currentPage = 1;
+                        render();
+                    });
+                }
+                
+                render();
             }
         });
     </script>

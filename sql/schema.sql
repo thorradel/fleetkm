@@ -6,8 +6,10 @@ CREATE TABLE departments (
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(100) NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('admin', 'manager', 'agent') NOT NULL DEFAULT 'agent',
+    status ENUM('active', 'suspended') DEFAULT 'active',
     department_id INT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     remember_token VARCHAR(255) NULL,
@@ -39,6 +41,8 @@ CREATE TABLE vehicles (
 CREATE TABLE reading_lists (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(100) NOT NULL,
+    start_date DATETIME NULL,
+    end_date DATETIME NULL,
     assigned_to_agent_id INT,
     status ENUM('pending', 'completed') DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -56,13 +60,23 @@ CREATE TABLE reading_list_vehicles (
 CREATE TABLE mileage_readings (
     id INT AUTO_INCREMENT PRIMARY KEY,
     vehicle_id INT NOT NULL,
+    previous_mileage INT DEFAULT 0,
+    reading_list_id INT NULL,
     agent_id INT NOT NULL,
     mileage_value INT NOT NULL,
+    input_mode VARCHAR(50) DEFAULT 'list',
+    comment TEXT DEFAULT NULL,
+    original_mileage INT DEFAULT NULL,
+    correction_reason TEXT DEFAULT NULL,
+    corrected_by INT DEFAULT NULL,
+    corrected_at DATETIME DEFAULT NULL,
     reading_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     photo_path VARCHAR(255) NULL,
     status ENUM('pending', 'validated', 'rejected') DEFAULT 'validated',
     FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
-    FOREIGN KEY (agent_id) REFERENCES users(id)
+    FOREIGN KEY (reading_list_id) REFERENCES reading_lists(id) ON DELETE SET NULL,
+    FOREIGN KEY (agent_id) REFERENCES users(id),
+    FOREIGN KEY (corrected_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE alerts (
@@ -73,4 +87,13 @@ CREATE TABLE alerts (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     resolved TINYINT(1) DEFAULT 0,
     FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE CASCADE
+);
+
+CREATE TABLE activity_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NULL,
+    action VARCHAR(255) NOT NULL,
+    details TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );

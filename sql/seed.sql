@@ -31,27 +31,27 @@ INSERT INTO departments (id, name) VALUES
 -- Tous les utilisateurs ont le mot de passe : password123
 -- Le hash ci-dessous correspond à 'password123'
 -- ==========================================
-INSERT INTO users (id, username, password_hash, role, department_id) VALUES
+INSERT INTO users (id, username, email, password_hash, role, status, department_id) VALUES
 -- Administrateurs
-(1, 'admin1', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'admin', 1),
-(2, 'admin_global', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'admin', 3),
+(1, 'admin1', 'admin1@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'admin', 'active', 1),
+(2, 'admin_global', 'admin_global@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'admin', 'active', 3),
 -- Managers de service
-(3, 'manager_log', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'manager', 2),
-(4, 'manager_maint', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'manager', 3),
-(5, 'manager_sales', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'manager', 5),
-(6, 'manager_nord', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'manager', 6),
+(3, 'manager_log', 'manager_log@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'manager', 'active', 2),
+(4, 'manager_maint', 'manager_maint@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'manager', 'active', 3),
+(5, 'manager_sales', 'manager_sales@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'manager', 'active', 5),
+(6, 'manager_nord', 'manager_nord@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'manager', 'active', 6),
 -- Agents de terrain (Logistique / Chauffeurs)
-(7, 'agent_log1', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'agent', 2),
-(8, 'agent_log2', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'agent', 2),
-(9, 'agent_log3', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'agent', 2),
+(7, 'agent_log1', 'agent_log1@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'agent', 'active', 2),
+(8, 'agent_log2', 'agent_log2@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'agent', 'active', 2),
+(9, 'agent_log3', 'agent_log3@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'agent', 'active', 2),
 -- Agents de terrain (Exploitation Régionale)
-(10, 'agent_nord1', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'agent', 6),
-(11, 'agent_nord2', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'agent', 6),
-(12, 'agent_sud1', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'agent', 7),
-(13, 'agent_sud2', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'agent', 7),
-(14, 'agent_est1', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'agent', 8),
+(10, 'agent_nord1', 'agent_nord1@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'agent', 'active', 6),
+(11, 'agent_nord2', 'agent_nord2@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'agent', 'active', 6),
+(12, 'agent_sud1', 'agent_sud1@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'agent', 'active', 7),
+(13, 'agent_sud2', 'agent_sud2@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'agent', 'active', 7),
+(14, 'agent_est1', 'agent_est1@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'agent', 'active', 8),
 -- Agent de Maintenance
-(15, 'mecanicien_chef', '$2y$10$e0xVzY6Dbb.Z.0cE5sW64.zHq6qfNq4yT74tQ04Qz9e3.g5OqXz5q', 'agent', 3);
+(15, 'mecanicien_chef', 'mecanicien_chef@fleetkm.com', '$2y$10$BWj90zT5bDgJ05oNyvdLCeQcuDNMRGrMYGZQvjsSIWsRPPK3YbuFu', 'agent', 'active', 3);
 
 -- ==========================================
 -- 3. VEHICLE MODELS (Modèles représentatifs d'un grand parc)
@@ -117,13 +117,13 @@ INSERT INTO vehicles (id, plate, plate_normalized, model_id, type_vehicule, curr
 -- ==========================================
 -- 5. READING LISTS (Listes de Relevés régulières par secteur)
 -- ==========================================
-INSERT INTO reading_lists (id, title, assigned_to_agent_id, status, created_at) VALUES
-(1, 'Tournée Logistique Centre (Quotidien)', 7, 'pending', '2026-07-15 08:00:00'),
-(2, 'Contrôle Utilitaires Régionaux', 8, 'completed', '2026-07-14 09:00:00'),
-(3, 'Véhicules Flotte HQ - Direction', 9, 'pending', '2026-07-16 08:30:00'),
-(4, 'Secteur Nord - Relais Distri', 10, 'pending', '2026-07-15 07:30:00'),
-(5, 'Secteur Sud-Ouest - Agences', 12, 'completed', '2026-07-13 08:00:00'),
-(6, 'Région Est - Véhicules Techniques', 14, 'pending', '2026-07-16 09:00:00');
+INSERT INTO reading_lists (id, title, start_date, end_date, assigned_to_agent_id, status, created_at) VALUES
+(1, 'Tournée Logistique Centre (Quotidien)', '2026-07-15 08:00:00', '2026-07-22 18:00:00', 7, 'pending', '2026-07-15 08:00:00'),
+(2, 'Contrôle Utilitaires Régionaux', '2026-07-10 08:00:00', '2026-07-14 18:00:00', 8, 'completed', '2026-07-14 09:00:00'),
+(3, 'Véhicules Flotte HQ - Direction', '2026-07-16 08:00:00', '2026-07-23 18:00:00', 9, 'pending', '2026-07-16 08:30:00'),
+(4, 'Secteur Nord - Relais Distri', '2026-07-15 08:00:00', '2026-07-20 18:00:00', 10, 'pending', '2026-07-15 07:30:00'),
+(5, 'Secteur Sud-Ouest - Agences', '2026-07-10 08:00:00', '2026-07-13 18:00:00', 12, 'completed', '2026-07-13 08:00:00'),
+(6, 'Région Est - Véhicules Techniques', '2026-07-16 08:00:00', '2026-07-24 18:00:00', 14, 'pending', '2026-07-16 09:00:00');
 
 -- ==========================================
 -- 6. READING LIST VEHICLES (Associations véhicules <=> listes)
@@ -145,40 +145,40 @@ INSERT INTO reading_list_vehicles (reading_list_id, vehicle_id) VALUES
 -- ==========================================
 -- 7. MILEAGE READINGS (Historique des Relevés - Évolution)
 -- ==========================================
-INSERT INTO mileage_readings (id, vehicle_id, agent_id, mileage_value, reading_date, photo_path, status) VALUES
+INSERT INTO mileage_readings (id, vehicle_id, previous_mileage, reading_list_id, agent_id, mileage_value, input_mode, comment, original_mileage, correction_reason, corrected_by, corrected_at, reading_date, photo_path, status) VALUES
 -- Véhicule 1 (Clio 5)
-(1, 1, 7, 43900, '2026-05-10 10:00:00', NULL, 'validated'),
-(2, 1, 7, 44500, '2026-06-10 10:00:00', NULL, 'validated'),
-(3, 1, 7, 45200, '2026-07-10 10:00:00', NULL, 'validated'),
+(1, 1, 42700, NULL, 7, 43900, 'list', 'Initial check', NULL, NULL, NULL, NULL, '2026-05-10 10:00:00', NULL, 'validated'),
+(2, 1, 43900, NULL, 7, 44500, 'list', NULL, NULL, NULL, NULL, NULL, '2026-06-10 10:00:00', NULL, 'validated'),
+(3, 1, 44500, 1, 7, 45200, 'list', NULL, NULL, NULL, NULL, NULL, '2026-07-10 10:00:00', NULL, 'validated'),
 
 -- Véhicule 2 (208)
-(4, 2, 7, 115000, '2026-05-11 08:30:00', NULL, 'validated'),
-(5, 2, 7, 118200, '2026-06-11 08:30:00', NULL, 'validated'),
-(6, 2, 7, 120500, '2026-07-11 08:30:00', NULL, 'validated'),
+(4, 2, 113800, NULL, 7, 115000, 'list', NULL, NULL, NULL, NULL, NULL, '2026-05-11 08:30:00', NULL, 'validated'),
+(5, 2, 115000, NULL, 7, 118200, 'list', NULL, NULL, NULL, NULL, NULL, '2026-06-11 08:30:00', NULL, 'validated'),
+(6, 2, 118200, 1, 7, 120500, 'list', NULL, NULL, NULL, NULL, NULL, '2026-07-11 08:30:00', NULL, 'validated'),
 
 -- Véhicule 3 (Clio 5)
-(7, 3, 12, 10200, '2026-05-14 16:30:00', NULL, 'validated'),
-(8, 3, 12, 12400, '2026-06-14 16:30:00', NULL, 'validated'),
-(9, 3, 12, 15800, '2026-07-14 16:30:00', NULL, 'validated'),
+(7, 3, 9000, NULL, 12, 10200, 'list', NULL, NULL, NULL, NULL, NULL, '2026-05-14 16:30:00', NULL, 'validated'),
+(8, 3, 10200, NULL, 12, 12400, 'list', NULL, NULL, NULL, NULL, NULL, '2026-06-14 16:30:00', NULL, 'validated'),
+(9, 3, 12400, 5, 12, 15800, 'list', NULL, NULL, NULL, NULL, NULL, '2026-07-14 16:30:00', NULL, 'validated'),
 
 -- Véhicule 5 (Yaris)
-(10, 5, 9, 29000, '2026-05-15 17:15:00', NULL, 'validated'),
-(11, 5, 9, 30500, '2026-06-15 17:15:00', NULL, 'validated'),
-(12, 5, 9, 32100, '2026-07-15 17:15:00', NULL, 'validated'),
+(10, 5, 27800, NULL, 9, 29000, 'list', NULL, NULL, NULL, NULL, NULL, '2026-05-15 17:15:00', NULL, 'validated'),
+(11, 5, 29000, NULL, 9, 30500, 'list', NULL, NULL, NULL, NULL, NULL, '2026-06-15 17:15:00', NULL, 'validated'),
+(12, 5, 30500, 3, 9, 32100, 'list', NULL, NULL, NULL, NULL, NULL, '2026-07-15 17:15:00', NULL, 'validated'),
 
 -- Véhicule 13 (Hilux)
-(13, 13, 10, 151200, '2026-05-09 17:00:00', NULL, 'validated'),
-(14, 13, 10, 152900, '2026-06-09 17:00:00', NULL, 'validated'),
-(15, 13, 10, 154000, '2026-07-09 17:00:00', NULL, 'validated'),
+(13, 13, 150000, NULL, 10, 151200, 'list', NULL, NULL, NULL, NULL, NULL, '2026-05-09 17:00:00', NULL, 'validated'),
+(14, 13, 151200, NULL, 10, 152900, 'list', NULL, NULL, NULL, NULL, NULL, '2026-06-09 17:00:00', NULL, 'validated'),
+(15, 13, 152900, 4, 10, 154000, 'list', NULL, NULL, NULL, NULL, NULL, '2026-07-09 17:00:00', NULL, 'validated'),
 
 -- Véhicule 21 (Iveco - en maintenance)
-(16, 21, 10, 207500, '2026-05-13 11:00:00', NULL, 'validated'),
-(17, 21, 10, 209100, '2026-06-13 11:00:00', NULL, 'validated'),
-(18, 21, 10, 210200, '2026-07-13 11:00:00', NULL, 'validated'),
+(16, 21, 206300, NULL, 10, 207500, 'list', NULL, NULL, NULL, NULL, NULL, '2026-05-13 11:00:00', NULL, 'validated'),
+(17, 21, 207500, NULL, 10, 209100, 'list', NULL, NULL, NULL, NULL, NULL, '2026-06-13 11:00:00', NULL, 'validated'),
+(18, 21, 209100, 4, 10, 210200, 'list', NULL, NULL, NULL, NULL, NULL, '2026-07-13 11:00:00', NULL, 'validated'),
 
 -- Erreurs / Anomalies de saisie pour tester l'application (Rejetées)
-(19, 14, 10, 50000, '2026-07-12 11:15:00', NULL, 'rejected'), -- kilométrage inférieur
-(20, 22, 10, 18940, '2026-07-11 16:30:00', NULL, 'rejected');  -- faute de frappe (oublie d'un 0)
+(19, 14, 62300, 4, 10, 50000, 'list', 'Error entry', NULL, NULL, NULL, NULL, '2026-07-12 11:15:00', NULL, 'rejected'), -- kilométrage inférieur
+(20, 22, 189400, 4, 10, 18940, 'list', NULL, NULL, NULL, NULL, NULL, '2026-07-11 16:30:00', NULL, 'rejected');  -- faute de frappe (oublie d'un 0)
 
 -- ==========================================
 -- 8. ALERTS (Historique des alertes)
