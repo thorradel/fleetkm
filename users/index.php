@@ -46,7 +46,8 @@ $users = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Personnel Registry</title>
     <!-- Local Bootstrap CSS -->
-    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -122,6 +123,11 @@ $users = $stmt->fetchAll();
         <?php elseif (isset($_GET['msg']) && $_GET['msg'] === 'updated'): ?>
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <strong>Success!</strong> The user has been successfully updated.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php elseif (isset($_GET['msg']) && $_GET['msg'] === 'pwd_reset'): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <strong>Success!</strong> The password has been successfully reset.
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         <?php endif; ?>
@@ -243,7 +249,7 @@ $users = $stmt->fetchAll();
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js"></script>
+    <script src="../assets/js/bootstrap.min.js?v=2"></script>
 
     <!-- Client-Side Search and Filters Script -->
     <script>

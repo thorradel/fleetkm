@@ -12,17 +12,54 @@ function require_login() {
         exit;
     }
     
-    // Check if the user is suspended
+    // Check if the user is suspended or password was changed
     global $pdo;
     require_once __DIR__ . '/../config/database.php';
-    $stmt = $pdo->prepare("SELECT status FROM users WHERE id = :id");
+    $stmt = $pdo->prepare("SELECT status, password_hash FROM users WHERE id = :id");
     $stmt->execute([':id' => $_SESSION['user_id']]);
-    $status = $stmt->fetchColumn();
+    $user = $stmt->fetch();
     
-    if ($status === 'suspended') {
+    if (!$user) {
+        // Destroy session if user no longer exists
+        $_SESSION = array();
+        session_destroy();
+        header("Location: /fleetkm/login.php");
+        exit;
+    }
+    
+    // Smooth transition for old active sessions that don't have user_hash set yet
+    if (!isset($_SESSION['user_hash'])) {
+        $_SESSION['user_hash'] = $user['password_hash'];
+    }
+    
+    // Disconnect if password changed
+    if ($_SESSION['user_hash'] !== $user['password_hash']) {
         // Clear token in database
-        $stmt = $pdo->prepare("UPDATE users SET remember_token = NULL WHERE id = :id");
-        $stmt->execute([':id' => $_SESSION['user_id']]);
+        $stmt_token = $pdo->prepare("UPDATE users SET remember_token = NULL WHERE id = :id");
+        $stmt_token->execute([':id' => $_SESSION['user_id']]);
+        
+        // Delete cookie
+        setcookie('remember_user', '', time() - 3600, "/");
+        
+        // Destroy session
+        $_SESSION = array();
+        if (ini_get("session.use_cookies")) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000,
+                $params["path"], $params["domain"],
+                $params["secure"], $params["httponly"]
+            );
+        }
+        session_destroy();
+        
+        header("Location: /fleetkm/login.php?error=password_changed");
+        exit;
+    }
+    
+    if ($user['status'] === 'suspended') {
+        // Clear token in database
+        $stmt_token = $pdo->prepare("UPDATE users SET remember_token = NULL WHERE id = :id");
+        $stmt_token->execute([':id' => $_SESSION['user_id']]);
         
         // Delete cookie
         setcookie('remember_user', '', time() - 3600, "/");

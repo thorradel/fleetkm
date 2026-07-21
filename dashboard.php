@@ -106,9 +106,21 @@ if (is_admin() || is_manager()) {
 $agent_lists = [];
 if (is_agent()) {
     $stmt = $pdo->prepare("
-        SELECT * FROM reading_lists 
-        WHERE assigned_to_agent_id = :agent_id
-        ORDER BY status DESC, created_at DESC
+        SELECT rl.*,
+               COALESCE(
+                   (SELECT rlv.vehicle_id 
+                    FROM reading_list_vehicles rlv 
+                    LEFT JOIN mileage_readings mr ON rlv.vehicle_id = mr.vehicle_id AND mr.reading_list_id = rlv.reading_list_id
+                    WHERE rlv.reading_list_id = rl.id AND mr.id IS NULL
+                    LIMIT 1),
+                   (SELECT rlv.vehicle_id 
+                    FROM reading_list_vehicles rlv 
+                    WHERE rlv.reading_list_id = rl.id 
+                    LIMIT 1)
+               ) AS first_vehicle_id
+        FROM reading_lists rl
+        WHERE rl.assigned_to_agent_id = :agent_id
+        ORDER BY rl.status DESC, rl.created_at DESC
     ");
     $stmt->execute([':agent_id' => $_SESSION['user_id']]);
     $agent_lists = $stmt->fetchAll();
@@ -121,7 +133,8 @@ if (is_agent()) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Dashboard</title>
     <!-- Local Bootstrap CSS -->
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css?v=2">
+    <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
             background-color: #f8f9fa;
@@ -398,7 +411,7 @@ if (is_agent()) {
                                                 <button class="btn btn-secondary btn-sm" disabled>Submitted</button>
                                             <?php else: ?>
                                                 <span class="badge bg-warning text-dark me-3">To Do</span>
-                                                <a href="readings/enter.php?list_id=<?= $list['id'] ?>" class="btn btn-primary btn-sm">Enter Mileage</a>
+                                                <a href="readings/create.php?vehicle_id=<?= $list['first_vehicle_id'] ?>&list_id=<?= $list['id'] ?>" class="btn btn-primary btn-sm">Enter Mileage</a>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -413,7 +426,7 @@ if (is_agent()) {
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="assets/js/bootstrap.min.js"></script>
+    <script src="assets/js/bootstrap.min.js?v=2"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {

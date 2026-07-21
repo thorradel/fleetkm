@@ -5,62 +5,7 @@ require_login();
 require_once __DIR__ . '/../config/database.php';
 
 // ----------------------------------------------------
-// 1. DATA EXPORT HANDLER (CSV)
-// ----------------------------------------------------
-if (isset($_GET['export']) && $_GET['export'] === 'csv') {
-    // Determine vehicle list query based on user role
-    if (is_admin() || is_manager()) {
-        $stmt = $pdo->prepare("
-            SELECT v.*, vm.brand, vm.model_name, d.name AS department_name
-            FROM vehicles v
-            JOIN vehicle_models vm ON v.model_id = vm.id
-            LEFT JOIN departments d ON v.department_id = d.id
-            ORDER BY v.plate ASC
-        ");
-        $stmt->execute();
-    } else {
-        // Agent: Only export assigned vehicles
-        $stmt = $pdo->prepare("
-            SELECT v.*, vm.brand, vm.model_name, d.name AS department_name
-            FROM vehicles v
-            JOIN vehicle_models vm ON v.model_id = vm.id
-            LEFT JOIN departments d ON v.department_id = d.id
-            JOIN reading_list_vehicles rlv ON v.id = rlv.vehicle_id
-            JOIN reading_lists rl ON rlv.reading_list_id = rl.id
-            WHERE rl.assigned_to_agent_id = :agent_id
-            GROUP BY v.id
-            ORDER BY v.plate ASC
-        ");
-        $stmt->execute([':agent_id' => $_SESSION['user_id']]);
-    }
-    $export_vehicles = $stmt->fetchAll();
 
-    // Set headers for download
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="vehicles_export_' . date('Y-m-d') . '.csv"');
-
-    // Create file pointer
-    $output = fopen('php://output', 'w');
-
-    // Output headers (add BOM for Excel UTF-8 support)
-    fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
-    fputcsv($output, ['Plate', 'Brand', 'Model', 'Department', 'Type', 'Current Mileage (km)', 'Last Reading Date', 'Status']);
-
-    foreach ($export_vehicles as $v) {
-        fputcsv($output, [
-            $v['plate'],
-            $v['brand'],
-            $v['model_name'],
-            $v['department_name'] ?: 'Unassigned',
-            ucfirst($v['type_vehicule']),
-            $v['current_mileage'],
-            $v['last_reading_date'] ?: 'Never',
-            ucfirst($v['status'])
-        ]);
-    }
-    fclose($output);
-    exit;
-}
 
 // ----------------------------------------------------
 // 2. FETCH DATA FOR RENDERING
@@ -83,15 +28,15 @@ if (is_admin() || is_manager()) {
     $stmt->execute();
     $vehicles = $stmt->fetchAll();
 } else {
-    // Agent: Fetch only assigned vehicles
+    // Agent: Fetch all active vehicles (including unassigned) with left join on active checklist assignments
     $stmt = $pdo->prepare("
-        SELECT v.*, vm.brand, vm.model_name, d.name AS department_name
+        SELECT v.*, vm.brand, vm.model_name, d.name AS department_name, rl.id AS list_id
         FROM vehicles v
         JOIN vehicle_models vm ON v.model_id = vm.id
         LEFT JOIN departments d ON v.department_id = d.id
-        JOIN reading_list_vehicles rlv ON v.id = rlv.vehicle_id
-        JOIN reading_lists rl ON rlv.reading_list_id = rl.id
-        WHERE rl.assigned_to_agent_id = :agent_id
+        LEFT JOIN reading_list_vehicles rlv ON v.id = rlv.vehicle_id
+        LEFT JOIN reading_lists rl ON rlv.reading_list_id = rl.id AND rl.assigned_to_agent_id = :agent_id AND rl.status = 'pending'
+        WHERE v.status = 'active'
         GROUP BY v.id
         ORDER BY v.plate ASC
     ");
@@ -106,7 +51,8 @@ if (is_admin() || is_manager()) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Vehicles</title>
     <!-- Local Bootstrap CSS -->
-    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -187,7 +133,7 @@ if (is_admin() || is_manager()) {
                 </p>
             </div>
             <div class="d-flex gap-2 mt-3 mt-md-0">
-                <a href="index.php?export=csv" class="btn btn-outline-secondary">
+                <a href="../reports/export-vehicles.php" class="btn btn-outline-secondary">
                     Export CSV
                 </a>
                 <?php if (is_admin()): ?>
@@ -372,6 +318,11 @@ if (is_admin() || is_manager()) {
                                             <?= htmlspecialchars($vehicle['plate']) ?>
                                         </span>
                                         <h5 class="fw-bold mb-0 text-dark"><?= htmlspecialchars($vehicle['brand'] . ' ' . $vehicle['model_name']) ?></h5>
+                                        <?php if (!empty($vehicle['list_id'])): ?>
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle mt-1 small" style="font-size: 0.75rem;">Assigned Checklist</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle mt-1 small" style="font-size: 0.75rem;">Direct Entry</span>
+                                        <?php endif; ?>
                                     </div>
                                     <div>
                                         <?php if ($vehicle['status'] === 'active'): ?>
@@ -396,7 +347,13 @@ if (is_admin() || is_manager()) {
                                     </div>
                                 </div>
                                 <div class="d-grid">
-                                    <a href="../readings/enter.php?vehicle_id=<?= $vehicle['id'] ?>" class="btn btn-primary fw-semibold">
+                                    <?php 
+                                        $target_url = "../readings/create.php?vehicle_id=" . $vehicle['id'];
+                                        if (!empty($vehicle['list_id'])) {
+                                            $target_url .= "&list_id=" . $vehicle['list_id'];
+                                        }
+                                    ?>
+                                    <a href="<?= $target_url ?>" class="btn btn-primary fw-semibold">
                                         Saisir kilométrage
                                     </a>
                                 </div>
@@ -410,7 +367,7 @@ if (is_admin() || is_manager()) {
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js"></script>
+    <script src="../assets/js/bootstrap.min.js?v=2"></script>
 
     <!-- Client-Side Search and Filters Script -->
     <script>

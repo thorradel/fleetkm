@@ -65,70 +65,6 @@ $stmt = $pdo->prepare($query_str);
 $stmt->execute($params);
 $readings = $stmt->fetchAll();
 
-// ----------------------------------------------------
-// CSV EXPORT HANDLER
-// ----------------------------------------------------
-if (isset($_GET['export']) && $_GET['export'] === 'csv') {
-    if (is_agent()) {
-        // Stop unauthorized agent export of other data (though query already scopes it)
-    }
-    
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename=mileage_history_' . date('Ymd_His') . '.csv');
-    
-    $output = fopen('php://output', 'w');
-    // Add UTF-8 BOM for proper Excel display
-    fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
-    
-    // Header
-    fputcsv($output, [
-        'Vehicle Plate', 
-        'Brand & Model', 
-        'Previous Mileage (km)', 
-        'New Mileage (km)', 
-        'Distance Traveled (km)', 
-        'Agent Name', 
-        'Date & Time', 
-        'Input Mode', 
-        'Status', 
-        'Comment', 
-        'Is Corrected', 
-        'Original Mileage', 
-        'Correction Reason', 
-        'Corrected By', 
-        'Corrected At'
-    ]);
-    
-    foreach ($readings as $r) {
-        $diff = $r['mileage_value'] - $r['previous_mileage'];
-        
-        $mode_label = 'Depuis une liste';
-        if ($r['input_mode'] === 'manual') $mode_label = 'Recherche manuelle';
-        elseif ($r['input_mode'] === 'ocr') $mode_label = 'Photo/OCR';
-        elseif ($r['input_mode'] === 'dummy') $mode_label = 'Données fictives';
-        
-        fputcsv($output, [
-            $r['plate'],
-            $r['brand'] . ' ' . $r['model_name'],
-            $r['previous_mileage'],
-            $r['mileage_value'],
-            $diff,
-            $r['agent_name'],
-            $r['reading_date'],
-            $mode_label,
-            ucfirst($r['status']),
-            $r['comment'],
-            $r['original_mileage'] !== null ? 'Yes' : 'No',
-            $r['original_mileage'],
-            $r['correction_reason'],
-            $r['corrector_name'],
-            $r['corrected_at']
-        ]);
-    }
-    fclose($output);
-    exit;
-}
-
 // Fetch agents list for filter dropdown
 $agents = [];
 if (is_admin() || is_manager()) {
@@ -144,7 +80,8 @@ if (is_admin() || is_manager()) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Mileage Readings History</title>
     <!-- Local Bootstrap CSS -->
-    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -213,7 +150,7 @@ if (is_admin() || is_manager()) {
             </div>
             <?php if (is_admin() || is_manager()): ?>
                 <div class="mt-3 mt-md-0">
-                    <a href="?export=csv<?= isset($_GET['plate']) ? '&plate='.urlencode($_GET['plate']) : '' ?><?= isset($_GET['agent_id']) ? '&agent_id='.urlencode($_GET['agent_id']) : '' ?><?= isset($_GET['date_from']) ? '&date_from='.urlencode($_GET['date_from']) : '' ?><?= isset($_GET['date_to']) ? '&date_to='.urlencode($_GET['date_to']) : '' ?>" class="btn btn-outline-primary">Export CSV</a>
+                    <a href="../reports/export-readings.php?<?= http_build_query($_GET) ?>" class="btn btn-outline-primary">Export CSV</a>
                 </div>
             <?php endif; ?>
         </div>
@@ -349,7 +286,7 @@ if (is_admin() || is_manager()) {
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js"></script>
+    <script src="../assets/js/bootstrap.min.js?v=2"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const table = document.getElementById('historyTable');

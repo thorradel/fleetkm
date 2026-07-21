@@ -7,6 +7,8 @@ require_once __DIR__ . '/config/database.php';
 $error = "";
 if (isset($_GET['error']) && $_GET['error'] === 'suspended') {
     $error = "Your session was terminated because your account has been suspended.";
+} elseif (isset($_GET['error']) && $_GET['error'] === 'password_changed') {
+    $error = "Your session has expired because your password was changed. Please sign in again.";
 }
 if(isset($_SESSION['user_id'])){
     header("Location: dashboard.php");
@@ -30,6 +32,7 @@ if (isset($_COOKIE['remember_user'])) {
             $_SESSION['user_id'] = $user_cookie['id'];
             $_SESSION['user_role'] = $user_cookie['role'];
             $_SESSION['user_name'] = $user_cookie['username'];
+            $_SESSION['user_hash'] = $user_cookie['password_hash'];
             header("Location: dashboard.php");
             exit;
         }
@@ -54,6 +57,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['user_role'] = $user['role'];
                 $_SESSION['user_name'] = $user['username'];
+                $_SESSION['user_hash'] = $user['password_hash'];
                 
               
                 if (isset($_POST['remember_me'])) {
@@ -88,7 +92,8 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Login</title>
     <!-- Local Bootstrap CSS -->
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css?v=2">
+    <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -159,7 +164,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="assets/js/bootstrap.min.js"></script>
+    <script src="assets/js/bootstrap.min.js?v=2"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const togglePassword = document.getElementById('togglePassword');

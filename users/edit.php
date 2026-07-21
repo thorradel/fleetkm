@@ -115,6 +115,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         try {
             if ($stmt->execute($params)) {
+                if ($user_id === (int)$_SESSION['user_id']) {
+                    $_SESSION['user_hash'] = $password_hash;
+                }
                 // If there are changes, log them in activity_logs
                 if (!empty($changes)) {
                     $details = "Updated user '{$user['username']}' (ID: $user_id). Changes: " . implode(', ', $changes);
@@ -152,7 +155,8 @@ $departments = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Edit User</title>
     <!-- Local Bootstrap CSS -->
-    <link class="bootstrap-css" rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link class="bootstrap-css" rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -300,7 +304,7 @@ $departments = $stmt->fetchAll();
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js"></script>
+    <script src="../assets/js/bootstrap.min.js?v=2"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const passwordInput = document.getElementById('password');

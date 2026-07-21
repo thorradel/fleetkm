@@ -93,7 +93,8 @@ $progress_pct = $total_count > 0 ? round(($completed_count / $total_count) * 100
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Checklist Details</title>
     <!-- Local Bootstrap CSS -->
-    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -294,7 +295,7 @@ $progress_pct = $total_count > 0 ? round(($completed_count / $total_count) * 100
                                 <?php if (is_agent() && $list['status'] !== 'completed'): ?>
                                     <td class="text-end">
                                         <?php if ($v['calculated_status'] === 'pending' || $v['calculated_status'] === 'overdue' || $v['calculated_status'] === 'anomaly'): ?>
-                                            <a href="../readings/enter.php?list_id=<?= $list['id'] ?>&vehicle_id=<?= $v['id'] ?>" class="btn btn-sm btn-primary">Enter Mileage</a>
+                                            <a href="../readings/create.php?list_id=<?= $list['id'] ?>&vehicle_id=<?= $v['id'] ?>" class="btn btn-sm btn-primary">Enter Mileage</a>
                                         <?php else: ?>
                                             <button class="btn btn-sm btn-outline-secondary" disabled>Done</button>
                                         <?php endif; ?>
@@ -310,6 +311,6 @@ $progress_pct = $total_count > 0 ? round(($completed_count / $total_count) * 100
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js"></script>
+    <script src="../assets/js/bootstrap.min.js?v=2"></script>
 </body>
 </html>
