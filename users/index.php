@@ -46,7 +46,7 @@ $users = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Personnel Registry</title>
     <!-- Local Bootstrap CSS -->
-    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=3">
     <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
@@ -166,14 +166,15 @@ $users = $stmt->fetchAll();
                             <th style="cursor: pointer; user-select: none;" class="sortable" data-column="1">Email Address <span class="sort-arrow"></span></th>
                             <th style="cursor: pointer; user-select: none;" class="sortable" data-column="2">Role <span class="sort-arrow"></span></th>
                             <th style="cursor: pointer; user-select: none;" class="sortable" data-column="3">Department <span class="sort-arrow"></span></th>
-                            <th style="cursor: pointer; user-select: none;" class="sortable" data-column="4">Status <span class="sort-arrow"></span></th>
+                            <th style="cursor: pointer; user-select: none;" class="sortable" data-column="4">API Key <span class="sort-arrow"></span></th>
+                            <th style="cursor: pointer; user-select: none;" class="sortable" data-column="5">Status <span class="sort-arrow"></span></th>
                             <th class="text-end">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($users)): ?>
                             <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">No users found.</td>
+                                <td colspan="7" class="text-center py-4 text-muted">No users found.</td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($users as $user): ?>
@@ -198,6 +199,15 @@ $users = $stmt->fetchAll();
                                         <span class="badge bg-light text-dark border">
                                             <?= htmlspecialchars($user['department_name'] ?: 'Unassigned') ?>
                                         </span>
+                                    </td>
+                                    <td class="font-monospace small">
+                                        <?php if (!empty($user['api_key'])): ?>
+                                            <span title="Click to copy API Key: <?= htmlspecialchars($user['api_key']) ?>" class="cursor-pointer text-primary user-select-none" style="cursor: pointer;" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($user['api_key']) ?>'); alert('API Key copied to clipboard!');">
+                                                <?= htmlspecialchars(substr($user['api_key'], 0, 6) . '...' . substr($user['api_key'], -4)) ?>
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="text-muted">None</span>
+                                        <?php endif; ?>
                                     </td>
                                     <td>
                                         <?php if ($user['status'] === 'active'): ?>
@@ -249,7 +259,7 @@ $users = $stmt->fetchAll();
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js?v=2"></script>
+    <script src="../assets/js/bootstrap.min.js?v=3"></script>
 
     <!-- Client-Side Search and Filters Script -->
     <script>

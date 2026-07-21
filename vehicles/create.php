@@ -126,7 +126,7 @@ $departments = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Add Vehicle</title>
     <!-- Local Bootstrap CSS -->
-    <link class="bootstrap-css" rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <link class="bootstrap-css" rel="stylesheet" href="../assets/css/bootstrap.min.css?v=3">
     <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
@@ -322,6 +322,6 @@ $departments = $stmt->fetchAll();
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js?v=2"></script>
+    <script src="../assets/js/bootstrap.min.js?v=3"></script>
 </body>
 </html>

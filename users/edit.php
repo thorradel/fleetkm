@@ -97,9 +97,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $password_hash = password_hash($password, PASSWORD_DEFAULT);
         }
 
+        $api_key = $user['api_key'];
+        if (isset($_POST['regenerate_api_key'])) {
+            $api_key = bin2hex(openssl_random_pseudo_bytes(32));
+            $changes[] = "API Key regenerated";
+        }
+
         $stmt = $pdo->prepare("
             UPDATE users 
-            SET username = :username, email = :email, password_hash = :password_hash, role = :role, status = :status, department_id = :department_id
+            SET username = :username, email = :email, password_hash = :password_hash, role = :role, status = :status, department_id = :department_id, api_key = :api_key
             WHERE id = :id
         ");
 
@@ -110,6 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':role' => $role,
             ':status' => $status,
             ':department_id' => $department_id,
+            ':api_key' => $api_key,
             ':id' => $user_id
         ];
 
@@ -155,7 +162,7 @@ $departments = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Edit User</title>
     <!-- Local Bootstrap CSS -->
-    <link class="bootstrap-css" rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <link class="bootstrap-css" rel="stylesheet" href="../assets/css/bootstrap.min.css?v=3">
     <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
@@ -296,6 +303,20 @@ $departments = $stmt->fetchAll();
                             <?php endif; ?>
                         </div>
 
+                        <div class="mb-4 p-3 bg-light border rounded-3 text-dark">
+                            <label for="api_key" class="form-label fw-bold small text-primary mb-1">API Key</label>
+                            <div class="input-group mb-2">
+                                <input type="text" id="api_key" class="form-control bg-white font-monospace small" readonly value="<?= htmlspecialchars($user['api_key'] ?: '') ?>">
+                                <button class="btn btn-outline-secondary btn-sm font-monospace" type="button" onclick="navigator.clipboard.writeText(document.getElementById('api_key').value); alert('API Key copied to clipboard!');">Copy</button>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="regenerate_api_key" id="regenerate_api_key" value="1">
+                                <label class="form-check-label small text-muted" for="regenerate_api_key">
+                                    Regenerate secure API key on save
+                                </label>
+                            </div>
+                        </div>
+
                         <button type="submit" class="btn btn-primary w-100 fw-semibold">Save Changes</button>
                     </form>
                 </div>
@@ -304,7 +325,7 @@ $departments = $stmt->fetchAll();
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js?v=2"></script>
+    <script src="../assets/js/bootstrap.min.js?v=3"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const passwordInput = document.getElementById('password');

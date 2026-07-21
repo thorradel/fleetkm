@@ -233,34 +233,65 @@ body {
 }
 
 /* Explicit Table Dark Mode Styling Overrides */
-[data-theme="dark"] .table, [data-bs-theme="dark"] .table {
-  --bs-table-color: var(--text-color) !important;
-  --bs-table-bg: transparent !important;
-  --bs-table-border-color: var(--border-color) !important;
-  --bs-table-striped-color: var(--text-color) !important;
-  --bs-table-striped-bg: rgba(255, 255, 255, 0.02) !important;
-  --bs-table-hover-color: var(--text-color) !important;
-  --bs-table-hover-bg: rgba(255, 255, 255, 0.04) !important;
+[data-theme="dark"] .table, 
+[data-bs-theme="dark"] .table,
+[data-theme="dark"] .table tr,
+[data-bs-theme="dark"] .table tr,
+[data-theme="dark"] .table td,
+[data-bs-theme="dark"] .table td,
+[data-theme="dark"] .table th,
+[data-bs-theme="dark"] .table th {
+  background-color: var(--card-bg) !important;
   color: var(--text-color) !important;
-}
-
-[data-theme="dark"] .table th, [data-theme="dark"] .table td,
-[data-bs-theme="dark"] .table th, [data-bs-theme="dark"] .table td {
-  color: var(--text-color) !important;
-  background-color: transparent !important;
   border-color: var(--border-color) !important;
 }
 
-[data-theme="dark"] .table-light, [data-bs-theme="dark"] .table-light {
-  --bs-table-color: #f8fafc !important;
-  --bs-table-bg: #1d2232 !important;
-  --bs-table-border-color: #2e374f !important;
-  color: #f8fafc !important;
-  background-color: #1d2232 !important;
+/* Striped rows in dark mode */
+[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > *,
+[data-bs-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  color: var(--text-color) !important;
 }
 
-[data-theme="dark"] .table-light th, [data-theme="dark"] .table-light td,
-[data-bs-theme="dark"] .table-light th, [data-bs-theme="dark"] .table-light td {
+/* Hover rows in dark mode */
+[data-theme="dark"] .table-hover > tbody > tr:hover > *,
+[data-bs-theme="dark"] .table-hover > tbody > tr:hover > * {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  color: var(--text-color) !important;
+}
+
+/* Header style .table-light override in dark mode */
+[data-theme="dark"] .table-light, 
+[data-bs-theme="dark"] .table-light,
+[data-theme="dark"] .table-light th, 
+[data-bs-theme="dark"] .table-light th,
+[data-theme="dark"] .table-light > :not(caption) > * > *,
+[data-bs-theme="dark"] .table-light > :not(caption) > * > * {
+  --bs-table-bg: #1e293b !important;
+  --bs-table-bg-type: #1e293b !important;
+  --bs-table-color: #f8fafc !important;
+  background-color: #1e293b !important;
   color: #f8fafc !important;
-  background-color: #1d2232 !important;
+  border-color: #334155 !important;
+}
+
+/* Pagination Dark Mode Styling Overrides */
+[data-theme="dark"] .page-link, [data-bs-theme="dark"] .page-link {
+  background-color: var(--card-bg) !important;
+  color: var(--text-color) !important;
+  border-color: var(--border-color) !important;
+}
+[data-theme="dark"] .page-link:hover, [data-bs-theme="dark"] .page-link:hover {
+  background-color: #1e293b !important;
+  color: #fff !important;
+}
+[data-theme="dark"] .page-item.active .page-link, [data-bs-theme="dark"] .page-item.active .page-link {
+  background-color: #0d6efd !important;
+  border-color: #0d6efd !important;
+  color: #fff !important;
+}
+[data-theme="dark"] .page-item.disabled .page-link, [data-bs-theme="dark"] .page-item.disabled .page-link {
+  background-color: #0f111a !important;
+  color: #495057 !important;
+  border-color: var(--border-color) !important;
 }

@@ -57,10 +57,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Insert user into database
     if (empty($errors)) {
         $password_hash = password_hash($password, PASSWORD_DEFAULT);
-        
+        $api_key = bin2hex(openssl_random_pseudo_bytes(32));
+
         $stmt = $pdo->prepare("
-            INSERT INTO users (username, email, password_hash, role, status, department_id)
-            VALUES (:username, :email, :password_hash, :role, :status, :department_id)
+            INSERT INTO users (username, email, password_hash, role, status, department_id, api_key)
+            VALUES (:username, :email, :password_hash, :role, :status, :department_id, :api_key)
         ");
         
         $params = [
@@ -69,7 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':password_hash' => $password_hash,
             ':role' => $role,
             ':status' => $status,
-            ':department_id' => $department_id
+            ':department_id' => $department_id,
+            ':api_key' => $api_key
         ];
         
         try {
@@ -97,7 +99,7 @@ $departments = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Create User</title>
     <!-- Local Bootstrap CSS -->
-    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=3">
     <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
@@ -233,7 +235,7 @@ $departments = $stmt->fetchAll();
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js?v=2"></script>
+    <script src="../assets/js/bootstrap.min.js?v=3"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const passwordInput = document.getElementById('password');

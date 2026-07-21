@@ -54,10 +54,44 @@ The application includes a startup schema checker built into `config/database.ph
 
 ---
 
+## 🔌 REST API Reference
+
+FleetKM includes a secure REST API for external applications. 
+
+### Authentication
+Every API request must be authenticated with a user-specific **API Key**. Pass the key using one of the following methods:
+* **HTTP Header (Recommended)**: `X-API-KEY: your_api_key_here`
+* **Query Parameter**: `?api_key=your_api_key_here`
+
+*Invalid keys return `401 Unauthorized`. Suspended accounts return `403 Forbidden`.*
+
+### Endpoints
+
+#### 1. Vehicles Endpoint (`/api/vehicles.php`)
+* **GET `/api/vehicles.php`**: Fetches active vehicles.
+  * *Parameters*: `id` (optional, for a single vehicle), `plate` (optional, search filter), `department_id` (optional, filter).
+* **POST `/api/vehicles.php`** *(Admin/Manager Only)*: Creates or modifies a vehicle.
+  * *Input*: JSON raw body or url-encoded form.
+  * *Parameters*: `id` (provide to edit, omit to create), `plate` (required), `vin`, `model_id` (required), `type_vehicule`, `department_id`, `dummy_driver`, `ownership_type`, `status`.
+
+#### 2. Readings Endpoint (`/api/readings.php`)
+* **GET `/api/readings.php`**: Fetches readings history.
+  * *Parameters*: `plate`, `agent_id`, `date_from`, `date_to`. (Agents only receive their own submissions).
+* **POST `/api/readings.php`**: Submits a new odometer reading.
+  * *Input*: JSON raw body or url-encoded form.
+  * *Parameters*: `vehicle_id` (required), `list_id` (optional), `mileage_value` (required, positive number), `comment` (required if mileage gap is > 1000 km).
+
+---
+
 ## Project Directory Structure
 
 ```text
 c:/xampp/htdocs/fleetkm/
+│
+├── api/                     # REST API endpoints
+│   ├── auth.php             # API key auth logic
+│   ├── readings.php         # Readings REST router
+│   └── vehicles.php         # Vehicles REST router
 │
 ├── assets/                  # Local CSS, JS, and icons
 │   ├── css/

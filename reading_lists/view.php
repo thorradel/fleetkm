@@ -93,7 +93,7 @@ $progress_pct = $total_count > 0 ? round(($completed_count / $total_count) * 100
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetKM - Checklist Details</title>
     <!-- Local Bootstrap CSS -->
-    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=2">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css?v=3">
     <script>const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);</script>
     <style>
         body {
@@ -311,6 +311,6 @@ $progress_pct = $total_count > 0 ? round(($completed_count / $total_count) * 100
     </div>
 
     <!-- Local Bootstrap JS -->
-    <script src="../assets/js/bootstrap.min.js?v=2"></script>
+    <script src="../assets/js/bootstrap.min.js?v=3"></script>
 </body>
 </html>
