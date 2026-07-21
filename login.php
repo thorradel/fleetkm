@@ -124,6 +124,24 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         .form-control:focus {
             box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
         }
+        [data-theme="dark"] body, [data-bs-theme="dark"] body {
+            background-color: var(--bg-color) !important;
+            color: var(--text-color) !important;
+        }
+        [data-theme="dark"] .login-card, [data-bs-theme="dark"] .login-card {
+            background: var(--card-bg) !important;
+            border-color: var(--card-border) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+        }
+        [data-theme="dark"] #togglePassword, [data-bs-theme="dark"] #togglePassword {
+            background-color: var(--input-bg) !important;
+            color: var(--text-color) !important;
+            border-color: var(--input-border) !important;
+        }
+        [data-theme="dark"] #togglePassword:hover, [data-bs-theme="dark"] #togglePassword:hover {
+            background-color: #1e293b !important;
+            color: #fff !important;
+        }
     </style>
 </head>
 <body>
